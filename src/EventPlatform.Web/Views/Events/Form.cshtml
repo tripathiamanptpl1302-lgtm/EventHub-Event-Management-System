@@ -1,0 +1,60 @@
+@model Event
+@{
+    ViewData["Title"] = "Registration form · " + Model.Title;
+    ViewData["Step"] = 3;
+    ViewData["Fluid"] = true;
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+}
+<partial name="_EventSteps" model="Model" />
+
+<div id="form-builder" data-event-id="@Model.EventId"
+     data-next-url="@Url.Action("Tickets", new { id = Model.EventId })">
+
+    <div id="builder-loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted mt-2">Loading form...</div>
+    </div>
+    <div id="builder-error" class="alert alert-danger d-none"></div>
+
+    <div id="builder-body" class="d-none">
+        <div class="builder-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-plus-lg"></i> Add field
+                </button>
+                <ul class="dropdown-menu" id="add-field-menu"></ul>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="btn-save" class="btn btn-outline-primary"><i class="bi bi-save"></i> Save</button>
+                <button type="button" id="btn-save-next" class="btn btn-primary">Save &amp; continue <i class="bi bi-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <p class="small text-muted">
+                    <i class="bi bi-lock"></i> Full name, email and phone are built-in (needed for search and the confirmation email).
+                    Phone can be made optional. Add any other question below.
+                </p>
+                <div id="fields-list"></div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm sticky-lg-top" style="top:80px">
+                    <div class="card-header bg-white fw-semibold"><i class="bi bi-eye"></i> Live preview</div>
+                    <div class="card-body">
+                        <form id="form-preview" class="lp-form" novalidate onsubmit="return false"></form>
+                        <button type="button" id="btn-test-validation" class="btn btn-sm btn-outline-secondary">Test validation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js"></script>
+    <script src="~/js/landing-renderer.js" asp-append-version="true"></script>
+    <script src="~/js/form-builder.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Create event pages & collect registrations";
+    var features = new[]
+    {
+        (Icon: "bi-layout-text-window", Title: "Landing page builder", Text: "Pick a template, colors and fonts. Add, hide and reorder sections like schedule, speakers, sponsors and FAQs."),
+        (Icon: "bi-ui-checks", Title: "Custom registration form", Text: "Choose exactly what to ask: text, dropdowns, checkboxes, dates and more, with required fields and validation."),
+        (Icon: "bi-ticket-perforated", Title: "Ticket categories", Text: "General, Student, VIP... set seats per category and a total limit. Registrations stop automatically."),
+        (Icon: "bi-people", Title: "Participant management", Text: "Search, filter and export participants to CSV. Every registrant gets an email and a QR ticket.")
+    };
+}
+<section class="hero-home text-center py-5">
+    <span class="badge rounded-pill text-bg-light border mb-3">Free registrations · No coding needed</span>
+    <h1 class="display-5 fw-bold mb-3">Launch your event page in minutes</h1>
+    <p class="lead text-muted mx-auto" style="max-width:640px">
+        Create an event, design a beautiful landing page, build your own registration form,
+        set ticket categories and share one public link. Track every registration from your dashboard.
+    </p>
+    <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+        <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Register your organization</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+    </div>
+</section>
+
+<section class="row g-4 py-4">
+    @foreach (var feature in features)
+    {
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="feature-icon mb-3"><i class="bi @feature.Icon"></i></div>
+                    <h2 class="h6 fw-semibold">@feature.Title</h2>
+                    <p class="small text-muted mb-0">@feature.Text</p>
+                </div>
+            </div>
+        </div>
+    }
+</section>

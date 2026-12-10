@@ -1,0 +1,37 @@
+@model Registration
+<dl class="row mb-0">
+    <dt class="col-5 text-muted fw-normal">Registration ID</dt>
+    <dd class="col-7"><code>@Model.RegistrationCode</code></dd>
+
+    <dt class="col-5 text-muted fw-normal">Full name</dt>
+    <dd class="col-7">@Model.FullName</dd>
+
+    <dt class="col-5 text-muted fw-normal">Email</dt>
+    <dd class="col-7"><a href="mailto:@Model.Email">@Model.Email</a></dd>
+
+    <dt class="col-5 text-muted fw-normal">Phone</dt>
+    <dd class="col-7">@(string.IsNullOrEmpty(Model.Phone) ? "-" : Model.Phone)</dd>
+
+    <dt class="col-5 text-muted fw-normal">Ticket</dt>
+    <dd class="col-7">@Model.TicketCategoryName</dd>
+
+    <dt class="col-5 text-muted fw-normal">Registered on</dt>
+    <dd class="col-7">@Model.RegisteredOn.ToString("dd MMM yyyy, hh:mm tt")</dd>
+
+    @foreach (var answer in Model.Answers)
+    {
+        <dt class="col-5 text-muted fw-normal">@answer.FieldLabel</dt>
+        @if (answer.FieldType == FieldTypes.File && !string.IsNullOrEmpty(answer.AnswerValue))
+        {
+            <dd class="col-7">
+                <a href="@Url.Action("ParticipantFile", "Events", new { id = Model.EventId, registrationId = Model.RegistrationId, fieldId = answer.FormFieldId })">
+                    <i class="bi bi-paperclip"></i> Download file
+                </a>
+            </dd>
+        }
+        else
+        {
+            <dd class="col-7 text-break">@(string.IsNullOrEmpty(answer.AnswerValue) ? "-" : answer.AnswerValue)</dd>
+        }
+    }
+</dl>

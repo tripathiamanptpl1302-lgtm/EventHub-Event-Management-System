@@ -1,0 +1,51 @@
+@model Event
+@{
+    var current = ViewData["Step"] is int s ? s : 0;
+    var isNew = Model.EventId == 0;
+    var steps = new[]
+    {
+        (Number: 1, Title: "Details", Action: isNew ? "Create" : "Edit"),
+        (Number: 2, Title: "Landing page", Action: "Landing"),
+        (Number: 3, Title: "Registration form", Action: "Form"),
+        (Number: 4, Title: "Tickets", Action: "Tickets"),
+        (Number: 5, Title: "Publish", Action: "Publish")
+    };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <a asp-controller="Events" asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My events</a>
+        <h1 class="h4 mb-1 mt-1">@(isNew ? "Create a new event" : Model.Title)</h1>
+        @if (!isNew)
+        {
+            <partial name="_EventStatusBadge" model="Model" />
+        }
+    </div>
+    @if (!isNew)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Events" asp-action="Preview" asp-route-id="@Model.EventId" target="_blank">
+                <i class="bi bi-eye"></i> Preview
+            </a>
+            <a class="btn btn-outline-primary btn-sm" asp-controller="Events" asp-action="Manage" asp-route-id="@Model.EventId">
+                <i class="bi bi-speedometer2"></i> Manage
+            </a>
+        </div>
+    }
+</div>
+
+<nav class="wizard-steps mb-4" aria-label="Event setup steps">
+    @foreach (var step in steps)
+    {
+        var css = step.Number == current ? "active" : step.Number < current ? "done" : "";
+        if (isNew && step.Number > 1)
+        {
+            <span class="wizard-step disabled"><span class="wizard-num">@step.Number</span> @step.Title</span>
+        }
+        else
+        {
+            <a class="wizard-step @css" asp-controller="Events" asp-action="@step.Action" asp-route-id="@(isNew ? null : Model.EventId.ToString())">
+                <span class="wizard-num">@(step.Number < current ? "✓" : step.Number.ToString())</span> @step.Title
+            </a>
+        }
+    }
+</nav>

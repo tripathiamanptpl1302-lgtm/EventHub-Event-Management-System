@@ -1,0 +1,48 @@
+@api = https://localhost:7002
+@slug = techfest-2027
+@eventId = 1
+@token = paste-the-token-here
+
+GET {{api}}/api/public/events/{{slug}}
+
+###
+
+POST {{api}}/api/public/events/{{slug}}/registrations
+Content-Type: application/json
+
+{
+  "ticketCategoryId": 1,
+  "answers": [
+    { "formFieldId": 1, "value": "Riya Kapoor" },
+    { "formFieldId": 2, "value": "riya.kapoor@example.com" },
+    { "formFieldId": 3, "value": "9810022001" },
+    { "formFieldId": 4, "value": "City Engineering College" },
+    { "formFieldId": 5, "value": "2nd year" }
+  ]
+}
+
+###
+
+GET {{api}}/api/events/{{eventId}}/landing
+Authorization: Bearer {{token}}
+
+###
+
+GET {{api}}/api/events/{{eventId}}/form-fields
+Authorization: Bearer {{token}}
+
+###
+
+GET {{api}}/api/events/{{eventId}}/ticket-categories
+Authorization: Bearer {{token}}
+
+###
+
+PUT {{api}}/api/events/{{eventId}}/ticket-categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[
+  { "ticketCategoryId": 1, "name": "General", "description": "General admission", "quantity": 150, "sortOrder": 1 },
+  { "ticketCategoryId": 0, "name": "Early Bird", "description": "First 20 seats", "quantity": 20, "sortOrder": 2 }
+]

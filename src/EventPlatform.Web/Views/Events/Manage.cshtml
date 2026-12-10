@@ -1,0 +1,262 @@
+@model ManageEventViewModel
+@{
+    var ev = Model.Event;
+    var stats = Model.Stats;
+    ViewData["Title"] = "Manage · " + ev.Title;
+    var filterActive = !string.IsNullOrWhiteSpace(Model.Filter.Search) || Model.Filter.TicketCategoryId.HasValue
+                       || Model.Filter.FromDate.HasValue || Model.Filter.ToDate.HasValue;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> My events</a>
+        <h1 class="h3 mb-1 mt-1">@ev.Title</h1>
+        <div class="d-flex flex-wrap gap-2 align-items-center small text-muted">
+            <partial name="_EventStatusBadge" model="ev" />
+            <span><i class="bi bi-calendar3"></i> @ev.EventDate.ToString("ddd, dd MMM yyyy"), @DateTime.Today.Add(ev.StartTime).ToString("hh:mm tt")</span>
+            @if (ev.Status == EventStatus.Published)
+            {
+                <a href="@Model.PublicUrl" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Public page</a>
+            }
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-pencil"></i> Edit</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-action="Edit" asp-route-id="@ev.EventId">Event details</a></li>
+                <li><a class="dropdown-item" asp-action="Landing" asp-route-id="@ev.EventId">Landing page</a></li>
+                <li><a class="dropdown-item" asp-action="Form" asp-route-id="@ev.EventId">Registration form</a></li>
+                <li><a class="dropdown-item" asp-action="Tickets" asp-route-id="@ev.EventId">Ticket categories</a></li>
+                <li><a class="dropdown-item" asp-action="Publish" asp-route-id="@ev.EventId">Public link</a></li>
+            </ul>
+        </div>
+
+        @if (ev.Status == EventStatus.Draft)
+        {
+            <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post">
+                <input type="hidden" name="statusAction" value="@EventActions.Publish" />
+                <button class="btn btn-success"><i class="bi bi-rocket-takeoff"></i> Publish</button>
+            </form>
+        }
+        else if (ev.Status == EventStatus.Published)
+        {
+            <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post" data-confirm="Unpublish this event? The public page will be hidden.">
+                <input type="hidden" name="statusAction" value="@EventActions.Unpublish" />
+                <button class="btn btn-outline-warning">Unpublish</button>
+            </form>
+        }
+
+        @if (ev.Status != EventStatus.Cancelled)
+        {
+            <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post">
+                <input type="hidden" name="statusAction" value="@(ev.RegistrationsClosed ? EventActions.OpenRegistrations : EventActions.CloseRegistrations)" />
+                <button class="btn btn-outline-secondary">@(ev.RegistrationsClosed ? "Reopen registrations" : "Close registrations")</button>
+            </form>
+        }
+
+        <div class="dropdown">
+            <button class="btn btn-outline-danger dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">More</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                @if (ev.Status != EventStatus.Cancelled)
+                {
+                    <li>
+                        <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post" data-confirm="Cancel this event? Registrations will close and visitors will see a cancelled notice.">
+                            <input type="hidden" name="statusAction" value="@EventActions.Cancel" />
+                            <button class="dropdown-item text-danger">Cancel event</button>
+                        </form>
+                    </li>
+                }
+                <li>
+                    <form asp-action="Delete" asp-route-id="@ev.EventId" method="post" data-confirm="Delete this event permanently from your dashboard?">
+                        <button class="dropdown-item text-danger">Delete event</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Registrations</div><div class="stat-value">@stats.TotalRegistrations</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Seats remaining</div><div class="stat-value">@stats.SeatsRemaining</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Event limit</div><div class="stat-value">@stats.MaxRegistrations</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-label">Ticket categories</div><div class="stat-value">@stats.Categories.Count</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Registrations per ticket category</div>
+            <div class="card-body">
+                @foreach (var c in stats.Categories)
+                {
+                    var percent = c.Quantity == 0 ? 0 : Math.Min(100, c.Sold * 100 / c.Quantity);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span class="fw-semibold">@c.Name</span>
+                            <span class="text-muted">@c.Sold / @c.Quantity (@(c.Quantity - c.Sold) left)</span>
+                        </div>
+                        <div class="progress" role="progressbar" style="height:8px" aria-label="@c.Name">
+                            <div class="progress-bar" style="width:@percent%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Registrations over time</div>
+            <div class="card-body">
+                @if (stats.Daily.Count == 0)
+                {
+                    <div class="empty-state text-muted small py-4">No registrations yet.</div>
+                }
+                else
+                {
+                    <canvas id="daily-chart" height="140"
+                            data-labels="@(System.Text.Json.JsonSerializer.Serialize(stats.Daily.Select(d => d.Day.ToString("dd MMM"))))"
+                            data-values="@(System.Text.Json.JsonSerializer.Serialize(stats.Daily.Select(d => d.Count)))"></canvas>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white">
+        <form method="get" asp-action="Manage" asp-route-id="@ev.EventId" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small mb-1" for="Search">Search</label>
+                <input class="form-control form-control-sm" id="Search" name="Search" value="@Model.Filter.Search" placeholder="Name, email or phone" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small mb-1" for="TicketCategoryId">Ticket</label>
+                <select class="form-select form-select-sm" id="TicketCategoryId" name="TicketCategoryId">
+                    <option value="">All tickets</option>
+                    @foreach (var c in stats.Categories)
+                    {
+                        if (Model.Filter.TicketCategoryId == c.TicketCategoryId)
+                        {
+                            <option value="@c.TicketCategoryId" selected>@c.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@c.TicketCategoryId">@c.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="FromDate">From</label>
+                <input type="date" class="form-control form-control-sm" id="FromDate" name="FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="ToDate">To</label>
+                <input type="date" class="form-control form-control-sm" id="ToDate" name="ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body pb-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="small text-muted">
+            Showing @Model.Participants.Count participant(s)
+            @if (filterActive)
+            {
+                <a asp-action="Manage" asp-route-id="@ev.EventId" class="ms-2">Clear filters</a>
+            }
+        </span>
+        <a class="btn btn-sm btn-outline-success"
+           asp-action="ExportCsv" asp-route-id="@ev.EventId"
+           asp-route-search="@Model.Filter.Search"
+           asp-route-ticketCategoryId="@Model.Filter.TicketCategoryId"
+           asp-route-fromDate="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")"
+           asp-route-toDate="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")">
+            <i class="bi bi-filetype-csv"></i> Export CSV
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 mt-2">
+            <thead class="table-light">
+                <tr>
+                    <th>Registration ID</th>
+                    <th>Name</th>
+                    <th class="d-none d-md-table-cell">Email</th>
+                    <th class="d-none d-lg-table-cell">Phone</th>
+                    <th>Ticket</th>
+                    <th class="d-none d-md-table-cell">Registered</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Participants.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            @(filterActive ? "No participants match your filters." : "No registrations yet. Share your public link to get started.")
+                        </td>
+                    </tr>
+                }
+                @foreach (var p in Model.Participants)
+                {
+                    <tr>
+                        <td><code>@p.RegistrationCode</code></td>
+                        <td>@p.FullName</td>
+                        <td class="d-none d-md-table-cell">@p.Email</td>
+                        <td class="d-none d-lg-table-cell">@p.Phone</td>
+                        <td><span class="badge text-bg-light border">@p.TicketCategoryName</span></td>
+                        <td class="d-none d-md-table-cell small text-muted">@p.RegisteredOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-participant="@p.RegistrationId">View</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="participant-modal" tabindex="-1" aria-labelledby="participant-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="participant-title">Participant details</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="participant-body"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        $(function () {
+            var eventId = @ev.EventId;
+
+            $(document).on('click', '[data-participant]', function () {
+                var $body = $('#participant-body').html('<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>');
+                bootstrap.Modal.getOrCreateInstance('#participant-modal').show();
+                $.get('/Events/Participant/' + eventId, { registrationId: $(this).data('participant') })
+                    .done(function (html) { $body.html(html); })
+                    .fail(function () { $body.html('<div class="alert alert-danger">Could not load participant details.</div>'); });
+            });
+
+            var canvas = document.getElementById('daily-chart');
+            if (canvas && window.Chart) {
+                new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: JSON.parse(canvas.dataset.labels),
+                        datasets: [{ label: 'Registrations', data: JSON.parse(canvas.dataset.values), backgroundColor: '#4f46e5', borderRadius: 4 }]
+                    },
+                    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                });
+            }
+        });
+    </script>
+}

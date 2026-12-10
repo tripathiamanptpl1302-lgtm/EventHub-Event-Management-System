@@ -1,0 +1,204 @@
+@model EventFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Create event" : "Edit event";
+    ViewData["Step"] = 1;
+    var stepEvent = Model.ExistingEvent ?? new Event { EventId = Model.EventId, Title = Model.Title };
+}
+<partial name="_EventSteps" model="stepEvent" />
+
+<form asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@(Model.IsNew ? null : Model.EventId.ToString())"
+      method="post" enctype="multipart/form-data" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Basic details</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g. TechFest 2027" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="What is this event about?"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label"></label>
+                            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                                <option value="0">Choose a category</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EventDate" class="form-label"></label>
+                            <input asp-for="EventDate" class="form-control" />
+                            <span asp-validation-for="EventDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" class="form-control" type="time" asp-format="{0:hh\:mm}" />
+                            <span asp-validation-for="StartTime" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime" class="form-control" type="time" asp-format="{0:hh\:mm}" />
+                            <span asp-validation-for="EndTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Where</div>
+                <div class="card-body">
+                    <div class="btn-group mb-3" role="group" aria-label="Event mode">
+                        <input type="radio" class="btn-check" asp-for="Mode" value="@EventModes.Offline" id="mode-offline" />
+                        <label class="btn btn-outline-primary" for="mode-offline"><i class="bi bi-geo-alt"></i> Offline</label>
+                        <input type="radio" class="btn-check" asp-for="Mode" value="@EventModes.Online" id="mode-online" />
+                        <label class="btn btn-outline-primary" for="mode-online"><i class="bi bi-camera-video"></i> Online</label>
+                    </div>
+
+                    <div id="offline-fields" class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="VenueName" class="form-label"></label>
+                            <input asp-for="VenueName" class="form-control" />
+                            <span asp-validation-for="VenueName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="VenueAddress" class="form-label"></label>
+                            <input asp-for="VenueAddress" class="form-control" />
+                        </div>
+                    </div>
+                    <div id="online-fields">
+                        <label asp-for="OnlineLink" class="form-label"></label>
+                        <input asp-for="OnlineLink" class="form-control" placeholder="https://meet.google.com/..." />
+                        <div class="form-text">Shared only with registered participants (confirmation page and email).</div>
+                        <span asp-validation-for="OnlineLink" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Organizer &amp; contact</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="OrganizerName" class="form-label"></label>
+                        <input asp-for="OrganizerName" class="form-control" />
+                        <span asp-validation-for="OrganizerName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ContactEmail" class="form-label"></label>
+                        <input asp-for="ContactEmail" class="form-control" />
+                        <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ContactPhone" class="form-label"></label>
+                        <input asp-for="ContactPhone" class="form-control" type="tel" />
+                        <span asp-validation-for="ContactPhone" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Registrations</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="MaxRegistrations" class="form-label"></label>
+                        <input asp-for="MaxRegistrations" class="form-control" min="1" />
+                        <div class="form-text">Total limit for the event. Seats per ticket category are set in step 4.</div>
+                        <span asp-validation-for="MaxRegistrations" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="RegistrationStart" class="form-label"></label>
+                        <input asp-for="RegistrationStart" class="form-control" />
+                        <div class="form-text">Leave empty to open as soon as the event is published.</div>
+                    </div>
+                    <div>
+                        <label asp-for="RegistrationEnd" class="form-label"></label>
+                        <input asp-for="RegistrationEnd" class="form-control" />
+                        <div class="form-text">Leave empty to close when the event ends.</div>
+                        <span asp-validation-for="RegistrationEnd" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Media</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="BannerFile" class="form-label"></label>
+                        @if (!string.IsNullOrEmpty(Model.BannerUrl))
+                        {
+                            <img src="@Model.BannerUrl" alt="Current banner" class="img-fluid rounded mb-2" />
+                        }
+                        <input asp-for="BannerFile" type="file" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp" />
+                        <div class="form-text">Wide image, e.g. 1600×600. Max 2 MB.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="LogoFile" class="form-label"></label>
+                        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                        {
+                            <img src="@Model.LogoUrl" alt="Current logo" class="d-block rounded mb-2" style="max-height:64px" />
+                        }
+                        <input asp-for="LogoFile" type="file" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="GalleryFiles" class="form-label"></label>
+                        @if (Model.ExistingImages.Count > 0)
+                        {
+                            <div class="row g-2 mb-2">
+                                @foreach (var image in Model.ExistingImages)
+                                {
+                                    <div class="col-4">
+                                        <img src="@image.ImageUrl" alt="" class="builder-gallery-img" />
+                                        <div class="form-check small">
+                                            <input class="form-check-input" type="checkbox" name="RemoveImageIds" value="@image.ImageId" id="rm-img-@image.ImageId" />
+                                            <label class="form-check-label" for="rm-img-@image.ImageId">Remove</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <input asp-for="GalleryFiles" type="file" multiple class="form-control" accept="image/png,image/jpeg,image/gif,image/webp" />
+                        <div class="form-text">Up to 10 photos, shown on the event page. Max 2 MB each.</div>
+                    </div>
+                    <div>
+                        <label asp-for="PromoVideoUrl" class="form-label"></label>
+                        <input asp-for="PromoVideoUrl" class="form-control" placeholder="https://youtu.be/..." />
+                        <span asp-validation-for="PromoVideoUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg" data-busy-text="Saving...">
+                @(Model.IsNew ? "Create & continue" : "Save & continue") <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+
+        $(function () {
+            function toggleMode() {
+                var online = $('#mode-online').is(':checked');
+                $('#online-fields').toggle(online);
+                $('#offline-fields').toggle(!online);
+            }
+            $('input[name="Mode"]').on('change', toggleMode);
+            toggleMode();
+        });
+    </script>
+}

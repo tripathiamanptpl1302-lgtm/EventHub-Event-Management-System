@@ -1,0 +1,80 @@
+@model RegistrationConfirmation
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "You're registered · " + Model.EventTitle;
+    var where = Model.Mode == EventModes.Online
+        ? "Online event"
+        : string.Join(", ", new[] { Model.VenueName, Model.VenueAddress, Model.City }.Where(s => !string.IsNullOrWhiteSpace(s)));
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="text-center mb-4 d-print-none">
+                <div class="confirm-check"><i class="bi bi-check-lg"></i></div>
+                <h1 class="h3 mt-3">You're registered!</h1>
+                <p class="text-muted">A confirmation email has been sent to <strong>@Model.Email</strong>.</p>
+            </div>
+
+            <div class="ticket card border-0 shadow" id="ticket">
+                <div class="ticket-header">
+                    <div class="small text-uppercase opacity-75">@Model.OrganizationName</div>
+                    <h2 class="h4 mb-0">@Model.EventTitle</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-sm-7">
+                            <div class="ticket-label">Attendee</div>
+                            <div class="fw-semibold mb-2">@Model.FullName</div>
+                            <div class="ticket-label">Ticket</div>
+                            <div class="fw-semibold mb-2">@Model.TicketCategoryName</div>
+                            <div class="ticket-label">Date &amp; time</div>
+                            <div class="mb-2">
+                                @Model.EventDate.ToString("ddd, dd MMM yyyy")<br />
+                                @DateTime.Today.Add(Model.StartTime).ToString("hh:mm tt") – @DateTime.Today.Add(Model.EndTime).ToString("hh:mm tt")
+                            </div>
+                            <div class="ticket-label">Where</div>
+                            <div>
+                                @where
+                                @if (Model.Mode == EventModes.Online && !string.IsNullOrEmpty(Model.OnlineLink))
+                                {
+                                    <div><a href="@Model.OnlineLink" target="_blank" rel="noopener">Join link</a></div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-center">
+                            <div id="qr" class="d-inline-block p-2 bg-white border rounded" data-code="@Model.RegistrationCode"></div>
+                            <div class="ticket-label mt-2">Registration ID</div>
+                            <div class="fw-bold font-monospace">@Model.RegistrationCode</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 mt-4 d-print-none">
+                <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print / Save as PDF</button>
+                <button type="button" class="btn btn-outline-primary" id="btn-download-qr"><i class="bi bi-download"></i> Download QR</button>
+                <a class="btn btn-outline-secondary" href="/event/@Model.EventSlug">Back to event</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        $(function () {
+            var $qr = $('#qr');
+            if (window.QRCode) {
+                new QRCode($qr[0], { text: String($qr.data('code')), width: 140, height: 140 });
+            }
+            $('#btn-download-qr').on('click', function () {
+                var canvas = $qr.find('canvas')[0];
+                if (!canvas) return;
+                var link = document.createElement('a');
+                link.download = 'ticket-' + $qr.data('code') + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+    </script>
+}

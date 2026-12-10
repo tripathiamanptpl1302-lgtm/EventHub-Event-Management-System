@@ -1,0 +1,88 @@
+@model AdminOverview
+@{
+    ViewData["Title"] = "Admin panel";
+}
+<h1 class="h3 mb-4">Admin panel</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md"><div class="stat-card"><div class="stat-label">Organizations</div><div class="stat-value">@Model.TotalOrganizations</div></div></div>
+    <div class="col-6 col-md"><div class="stat-card"><div class="stat-label">Active orgs</div><div class="stat-value">@Model.ActiveOrganizations</div></div></div>
+    <div class="col-6 col-md"><div class="stat-card"><div class="stat-label">Events</div><div class="stat-value">@Model.TotalEvents</div></div></div>
+    <div class="col-6 col-md"><div class="stat-card"><div class="stat-label">Published</div><div class="stat-value">@Model.PublishedEvents</div></div></div>
+    <div class="col-12 col-md"><div class="stat-card"><div class="stat-label">Registrations</div><div class="stat-value">@Model.TotalRegistrations</div></div></div>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-orgs" type="button" role="tab">Organizations</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-events" type="button" role="tab">Events</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tab-orgs" role="tabpanel">
+        <div class="card border-0 shadow-sm table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Organization</th><th class="d-none d-md-table-cell">Email</th><th>Events</th><th>Registrations</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Organizations)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@o.Name</td>
+                            <td class="d-none d-md-table-cell">@o.Email</td>
+                            <td>@o.EventCount</td>
+                            <td>@o.RegistrationCount</td>
+                            <td><span class="badge @(o.IsActive ? "text-bg-success" : "text-bg-secondary")">@(o.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="text-end">
+                                <form asp-action="SetOrganizationActive" asp-route-id="@o.OrganizationId" method="post"
+                                      data-confirm="@(o.IsActive ? "Deactivate this organization? It will not be able to log in and its events will be hidden." : "Activate this organization?")">
+                                    <input type="hidden" name="isActive" value="@(!o.IsActive ? "true" : "false")" />
+                                    <button class="btn btn-sm @(o.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(o.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-events" role="tabpanel">
+        <div class="card border-0 shadow-sm table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Event</th><th class="d-none d-md-table-cell">Organization</th><th>Date</th><th>Registrations</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Events)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@e.Title</div>
+                                @if (e.Status == EventStatus.Published && !e.IsTakenDown)
+                                {
+                                    <a class="small" href="/event/@e.Slug" target="_blank">/event/@e.Slug</a>
+                                }
+                            </td>
+                            <td class="d-none d-md-table-cell">@e.OrganizationName</td>
+                            <td class="small">@e.EventDate.ToString("dd MMM yyyy")</td>
+                            <td>@e.TotalRegistrations</td>
+                            <td><partial name="_EventStatusBadge" model="e" /></td>
+                            <td class="text-end">
+                                <form asp-action="SetEventTakenDown" asp-route-id="@e.EventId" method="post"
+                                      data-confirm="@(e.IsTakenDown ? "Restore this event?" : "Take down this event? Its public page will be hidden.")">
+                                    <input type="hidden" name="isTakenDown" value="@(!e.IsTakenDown ? "true" : "false")" />
+                                    <button class="btn btn-sm @(e.IsTakenDown ? "btn-outline-success" : "btn-outline-danger")">@(e.IsTakenDown ? "Restore" : "Take down")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

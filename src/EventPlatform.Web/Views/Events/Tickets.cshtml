@@ -1,0 +1,52 @@
+@model Event
+@{
+    ViewData["Title"] = "Tickets · " + Model.Title;
+    ViewData["Step"] = 4;
+}
+<partial name="_EventSteps" model="Model" />
+
+<div id="ticket-editor" data-event-id="@Model.EventId" data-max="@Model.MaxRegistrations"
+     data-next-url="@Url.Action("Publish", new { id = Model.EventId })">
+
+    <div id="builder-loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+    </div>
+    <div id="builder-error" class="alert alert-danger d-none"></div>
+
+    <div id="builder-body" class="d-none">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Ticket categories</span>
+                        <button type="button" id="btn-add-ticket" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i> Add category</button>
+                    </div>
+                    <div class="card-body" id="tickets-list"></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="text-muted">Event limit</span><strong>@Model.MaxRegistrations</strong></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Seats in categories</span><strong id="ticket-total">0</strong></div>
+                        <hr />
+                        <p class="small text-muted mb-2">
+                            All tickets are free. Registrations stop automatically when a category is full,
+                            when the event limit is reached, or when the registration end date passes.
+                        </p>
+                        <a class="small" asp-action="Edit" asp-route-id="@Model.EventId">Change event limit or registration dates</a>
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="button" id="btn-save" class="btn btn-outline-primary"><i class="bi bi-save"></i> Save</button>
+                    <button type="button" id="btn-save-next" class="btn btn-primary">Save &amp; continue <i class="bi bi-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js"></script>
+    <script src="~/js/ticket-editor.js" asp-append-version="true"></script>
+}

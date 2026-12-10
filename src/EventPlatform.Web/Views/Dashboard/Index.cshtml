@@ -1,0 +1,136 @@
+@model OrganizationDashboard
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="dash-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="dash-hero-date"><i class="bi bi-calendar3"></i> @DateTime.Today.ToString("dddd, dd MMMM yyyy")</div>
+        <h1 class="h3 mb-1">Welcome back, @User.Identity?.Name</h1>
+        <p class="mb-0 opacity-75">Here is how your events are doing today.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-light fw-semibold" asp-controller="Events" asp-action="Create"><i class="bi bi-plus-lg"></i> Create event</a>
+        <a class="btn btn-outline-light" asp-controller="Events" asp-action="Index">My events</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="dash-stat dash-stat-indigo">
+            <span class="dash-stat-icon"><i class="bi bi-calendar-event"></i></span>
+            <div><div class="stat-label">Total events</div><div class="stat-value">@Model.TotalEvents</div></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="dash-stat dash-stat-green">
+            <span class="dash-stat-icon"><i class="bi bi-broadcast"></i></span>
+            <div><div class="stat-label">Active events</div><div class="stat-value">@Model.ActiveEvents</div></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="dash-stat dash-stat-orange">
+            <span class="dash-stat-icon"><i class="bi bi-people"></i></span>
+            <div><div class="stat-label">Total registrations</div><div class="stat-value">@Model.TotalRegistrations</div></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="dash-stat dash-stat-pink">
+            <span class="dash-stat-icon"><i class="bi bi-hourglass-split"></i></span>
+            <div><div class="stat-label">Upcoming events</div><div class="stat-value">@Model.UpcomingEvents.Count</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-rocket-takeoff text-primary"></i> Upcoming events</div>
+            @if (Model.UpcomingEvents.Count == 0)
+            {
+                <div class="card-body empty-state">
+                    <i class="bi bi-calendar-plus fs-2 text-muted"></i>
+                    <p class="text-muted mb-2">No upcoming events yet.</p>
+                    <a class="btn btn-sm btn-primary" asp-controller="Events" asp-action="Create">Create your first event</a>
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var e in Model.UpcomingEvents)
+                    {
+                        var filled = e.MaxRegistrations > 0 ? Math.Min(100, e.TotalRegistrations * 100 / e.MaxRegistrations) : 0;
+                        <a class="list-group-item list-group-item-action dash-event" asp-controller="Events" asp-action="Manage" asp-route-id="@e.EventId">
+                            <div class="dash-date">
+                                <span>@e.EventDate.ToString("MMM")</span>
+                                <strong>@e.EventDate.ToString("dd")</strong>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <span class="fw-semibold">@e.Title</span>
+                                    <partial name="_EventStatusBadge" model="e" />
+                                </div>
+                                <div class="small text-muted mb-2">
+                                    <i class="bi bi-clock"></i> @DateTime.Today.Add(e.StartTime).ToString("hh:mm tt")
+                                </div>
+                                <div class="progress dash-progress">
+                                    <div class="progress-bar" style="width:@(filled)%"></div>
+                                </div>
+                                <div class="small text-muted mt-1">@e.TotalRegistrations of @e.MaxRegistrations seats filled</div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history text-primary"></i> Past events</div>
+            @if (Model.PastEvents.Count == 0)
+            {
+                <div class="card-body text-muted small">No past events.</div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var e in Model.PastEvents)
+                    {
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between" asp-controller="Events" asp-action="Manage" asp-route-id="@e.EventId">
+                            <span>@e.Title <span class="small text-muted">· @e.EventDate.ToString("dd MMM yyyy")</span></span>
+                            <span class="badge text-bg-light border">@e.TotalRegistrations registered</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-person-check text-primary"></i> Recent registrations</div>
+            @if (Model.RecentRegistrations.Count == 0)
+            {
+                <div class="card-body text-muted small">No registrations yet. Publish an event and share its link.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var r in Model.RecentRegistrations)
+                    {
+                        <li class="list-group-item d-flex gap-3">
+                            <span class="dash-avatar">@(string.IsNullOrEmpty(r.FullName) ? "?" : r.FullName.Substring(0, 1).ToUpper())</span>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <span class="fw-semibold">@r.FullName</span>
+                                    <span class="small text-muted">@r.RegisteredOn.ToString("dd MMM, hh:mm tt")</span>
+                                </div>
+                                <div class="small text-muted">
+                                    <a asp-controller="Events" asp-action="Manage" asp-route-id="@r.EventId">@r.EventTitle</a> · @r.TicketCategoryName
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

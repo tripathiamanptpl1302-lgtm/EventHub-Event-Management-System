@@ -1,0 +1,60 @@
+@model List<Event>
+@{
+    ViewData["Title"] = "My events";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">My events</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Create new event</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body empty-state py-5">
+            <i class="bi bi-calendar2-plus display-6 text-muted"></i>
+            <h2 class="h5 mt-3">No events yet</h2>
+            <p class="text-muted">Create an event, design its page and start collecting registrations.</p>
+            <a class="btn btn-primary" asp-action="Create">Create your first event</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var e in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100 border-0 shadow-sm event-card">
+                    @if (!string.IsNullOrEmpty(e.BannerUrl))
+                    {
+                        <img src="@e.BannerUrl" class="card-img-top event-card-img" alt="" />
+                    }
+                    else
+                    {
+                        <div class="event-card-img event-card-placeholder"><i class="bi bi-calendar-event"></i></div>
+                    }
+                    <div class="card-body">
+                        <div class="mb-2"><partial name="_EventStatusBadge" model="e" /></div>
+                        <h2 class="h6 fw-semibold mb-1">@e.Title</h2>
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-calendar3"></i> @e.EventDate.ToString("ddd, dd MMM yyyy") ·
+                            @DateTime.Today.Add(e.StartTime).ToString("hh:mm tt")
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-geo-alt"></i> @(e.Mode == EventModes.Online ? "Online" : e.VenueName)
+                        </div>
+                        <div class="progress mt-3" role="progressbar" style="height:6px" aria-label="Registrations">
+                            <div class="progress-bar" style="width:@(e.MaxRegistrations == 0 ? 0 : Math.Min(100, e.TotalRegistrations * 100 / e.MaxRegistrations))%"></div>
+                        </div>
+                        <div class="small text-muted mt-1">@e.TotalRegistrations / @e.MaxRegistrations registered</div>
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2">
+                        <a class="btn btn-sm btn-primary" asp-action="Manage" asp-route-id="@e.EventId">Manage</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@e.EventId">Edit</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Landing" asp-route-id="@e.EventId">Page</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

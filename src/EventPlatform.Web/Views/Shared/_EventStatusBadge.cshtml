@@ -1,0 +1,18 @@
+@model Event
+@{
+    var (css, text) = Model.Status switch
+    {
+        EventStatus.Published => ("text-bg-success", "Published"),
+        EventStatus.Cancelled => ("text-bg-danger", "Cancelled"),
+        _ => ("text-bg-secondary", "Draft")
+    };
+}
+<span class="badge @css">@text</span>
+@if (Model.Status == EventStatus.Published && Model.RegistrationsClosed)
+{
+    <span class="badge text-bg-warning">Registrations closed</span>
+}
+@if (Model.IsTakenDown)
+{
+    <span class="badge text-bg-dark">Taken down by admin</span>
+}

@@ -1,0 +1,156 @@
+@model Event
+@{
+    ViewData["Title"] = "Landing page · " + Model.Title;
+    ViewData["Step"] = 2;
+    ViewData["Fluid"] = true;
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+}
+<partial name="_EventSteps" model="Model" />
+
+<div id="landing-builder" data-event-id="@Model.EventId"
+     data-next-url="@Url.Action("Form", new { id = Model.EventId })">
+
+    <div id="builder-loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted mt-2">Loading page builder...</div>
+    </div>
+
+    <div id="builder-error" class="alert alert-danger d-none"></div>
+
+    <div id="builder-body" class="d-none">
+        <div class="builder-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="text-muted small"><i class="bi bi-info-circle"></i> Changes are saved only when you click <strong>Save</strong>.</div>
+            <div class="d-flex gap-2">
+                <button type="button" id="btn-preview" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Preview</button>
+                <button type="button" id="btn-save" class="btn btn-outline-primary"><i class="bi bi-save"></i> Save</button>
+                <button type="button" id="btn-save-next" class="btn btn-primary">Save &amp; continue <i class="bi bi-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">Template &amp; style</div>
+                    <div class="card-body">
+                        <label class="form-label small fw-semibold">Layout</label>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="templateKey" id="tpl-classic" value="classic" />
+                                <label class="template-option" for="tpl-classic">
+                                    <span class="template-thumb template-thumb-classic"><span></span><span></span><span></span></span>
+                                    Classic
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="templateKey" id="tpl-modern" value="modern" />
+                                <label class="template-option" for="tpl-modern">
+                                    <span class="template-thumb template-thumb-modern"><span></span><span></span><span></span></span>
+                                    Modern
+                                </label>
+                            </div>
+                        </div>
+
+                        <label for="fontFamily" class="form-label small fw-semibold">Font</label>
+                        <select id="fontFamily" class="form-select mb-3">
+                            @foreach (var font in LandingFonts.All)
+                            {
+                                <option value="@font">@font</option>
+                            }
+                        </select>
+
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label for="primaryColor" class="form-label small fw-semibold">Accent</label>
+                                <input type="color" id="primaryColor" class="form-control form-control-color w-100" />
+                            </div>
+                            <div class="col-4">
+                                <label for="backgroundColor" class="form-label small fw-semibold">Background</label>
+                                <input type="color" id="backgroundColor" class="form-control form-control-color w-100" />
+                            </div>
+                            <div class="col-4">
+                                <label for="textColor" class="form-label small fw-semibold">Text</label>
+                                <input type="color" id="textColor" class="form-control form-control-color w-100" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">Header</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="heroHeading" class="form-label small fw-semibold">Page heading</label>
+                            <input id="heroHeading" class="form-control" maxlength="200" placeholder="@Model.Title" />
+                        </div>
+                        <div class="mb-3">
+                            <label for="heroSubheading" class="form-label small fw-semibold">Tagline</label>
+                            <input id="heroSubheading" class="form-control" maxlength="400" placeholder="e.g. Code. Create. Compete." />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Page banner</label>
+                            <div id="banner-preview" class="mb-2"></div>
+                            <input type="file" id="bannerFile" class="form-control form-control-sm" accept="image/png,image/jpeg,image/gif,image/webp" />
+                            <div class="form-text">Leave empty to use the banner from event details.</div>
+                        </div>
+                        <label class="form-label small fw-semibold">Highlights</label>
+                        <ul id="highlights-list" class="list-group mb-2"></ul>
+                        <div class="input-group input-group-sm">
+                            <input id="highlight-input" class="form-control" maxlength="150" placeholder="e.g. Prizes worth Rs 1 lakh" />
+                            <button type="button" id="btn-add-highlight" class="btn btn-outline-primary">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Sections <span class="text-muted small fw-normal">(top to bottom)</span></span>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-plus-lg"></i> Add section
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @foreach (var type in SectionTypes.All)
+                                {
+                                    <li><button type="button" class="dropdown-item" data-add-section="@type">@type</button></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-body" id="sections-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="preview-modal" tabindex="-1" aria-labelledby="preview-title" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h2 class="modal-title h6" id="preview-title"><i class="bi bi-eye"></i> Preview (unsaved changes included)</h2>
+                <div class="btn-group btn-group-sm ms-3" role="group" aria-label="Device">
+                    <button type="button" class="btn btn-outline-secondary active" data-preview-width="100%"><i class="bi bi-display"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-preview-width="768px"><i class="bi bi-tablet"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-preview-width="390px"><i class="bi bi-phone"></i></button>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-light">
+                <div id="preview-frame" class="preview-frame">
+                    <div id="preview-root"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js"></script>
+    <script src="~/js/landing-renderer.js" asp-append-version="true"></script>
+    <script src="~/js/landing-builder.js" asp-append-version="true"></script>
+}

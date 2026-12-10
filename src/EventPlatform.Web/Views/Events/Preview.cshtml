@@ -1,0 +1,18 @@
+@model Event
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Preview · " + Model.Title;
+}
+<div class="preview-bar">
+    <span><i class="bi bi-eye"></i> Preview of the saved page · status: <strong>@Model.Status</strong></span>
+    <a class="btn btn-sm btn-light" asp-action="Landing" asp-route-id="@Model.EventId">Back to builder</a>
+</div>
+
+<div id="event-root" data-preview-event-id="@Model.EventId">
+    <div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/landing-renderer.js" asp-append-version="true"></script>
+    <script src="~/js/public-event.js" asp-append-version="true"></script>
+}

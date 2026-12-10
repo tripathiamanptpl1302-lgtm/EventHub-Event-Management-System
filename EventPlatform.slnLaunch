@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Web + Api",
+    "Projects": [
+      {
+        "Path": "src\\EventPlatform.Api\\EventPlatform.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\EventPlatform.Web\\EventPlatform.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+Project - User Manual 
+===================================
+
+
+   --dotnet run --project src/EventPlatform.Api 
+   --dotnet run --project src/EventPlatform.Web -
+
+
+------------------
+   https://localhost:7002/swagger   API
+   https://localhost:7001           WEB
+
+
+
+1. Login: demo@techclub.local / Demo@123
+2. My events > koi event kholo.
+3. Landing page: kuch badlo aur Save karo.
+4. Registration form: ek field add karke Save karo.
+5. Tickets: category add karke Save karo.
+6. Logout karke https://localhost:7001/event/techfest-2027 pe register karo.
+7. Dobara login karke Dashboard aur participant list check karo.
+
+Admin---
+
+admin@eventhub.local
+Admin@123
+
+
+

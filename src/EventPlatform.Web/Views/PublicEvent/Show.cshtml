@@ -1,0 +1,16 @@
+@model string
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Event";
+}
+<div id="event-root" data-slug="@Model">
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted mt-2">Loading event...</div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/landing-renderer.js" asp-append-version="true"></script>
+    <script src="~/js/public-event.js" asp-append-version="true"></script>
+}

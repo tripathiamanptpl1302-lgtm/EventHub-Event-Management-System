@@ -1,0 +1,103 @@
+@model PublishViewModel
+@{
+    ViewData["Title"] = "Publish · " + Model.Event.Title;
+    ViewData["Step"] = 5;
+    var ev = Model.Event;
+    var visibleSections = Model.Page.Landing.Sections.Count(s => s.IsVisible);
+    var checklist = new[]
+    {
+        (Done: true, Text: "Event details added", Action: "Edit"),
+        (Done: visibleSections > 0, Text: $"Landing page has {visibleSections} visible section(s)", Action: "Landing"),
+        (Done: Model.Page.FormFields.Count >= 2, Text: $"Registration form has {Model.Page.FormFields.Count} field(s)", Action: "Form"),
+        (Done: Model.Page.TicketCategories.Count > 0, Text: $"{Model.Page.TicketCategories.Count} ticket categor{(Model.Page.TicketCategories.Count == 1 ? "y" : "ies")}", Action: "Tickets")
+    };
+}
+<partial name="_EventSteps" model="ev" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Checklist</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var item in checklist)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi @(item.Done ? "bi-check-circle-fill text-success" : "bi-exclamation-circle text-warning") me-2"></i>
+                            @item.Text
+                        </span>
+                        <a class="small" asp-action="@item.Action" asp-route-id="@ev.EventId">Edit</a>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Public link</div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input id="public-url" class="form-control" value="@Model.PublicUrl" readonly />
+                    <button class="btn btn-outline-secondary" type="button" data-copy="#public-url"><i class="bi bi-clipboard"></i> Copy</button>
+                    @if (ev.Status == EventStatus.Published)
+                    {
+                        <a class="btn btn-outline-primary" href="@Model.PublicUrl" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Open</a>
+                    }
+                </div>
+                <form asp-action="UpdateSlug" asp-route-id="@ev.EventId" method="post" class="row g-2 align-items-end">
+                    <div class="col">
+                        <label for="slug" class="form-label small">Customize the link</label>
+                        <div class="input-group">
+                            <span class="input-group-text small">/event/</span>
+                            <input id="slug" name="slug" class="form-control" value="@ev.Slug" maxlength="80"
+                                   pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Lowercase letters, numbers and dashes" required />
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-outline-primary">Update link</button>
+                    </div>
+                </form>
+                @if (ev.Status == EventStatus.Published)
+                {
+                    <div class="form-text text-warning mt-2"><i class="bi bi-exclamation-triangle"></i> Changing the link breaks links you have already shared.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="mb-2">Status: <partial name="_EventStatusBadge" model="ev" /></div>
+                <p class="small text-muted">@Model.Page.Registration.Message</p>
+
+                <a class="btn btn-outline-secondary w-100 mb-2" asp-action="Preview" asp-route-id="@ev.EventId" target="_blank">
+                    <i class="bi bi-eye"></i> Preview page
+                </a>
+
+                @if (ev.Status == EventStatus.Draft)
+                {
+                    <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post">
+                        <input type="hidden" name="statusAction" value="@EventActions.Publish" />
+                        <input type="hidden" name="returnTo" value="publish" />
+                        <button type="submit" class="btn btn-success w-100 btn-lg" disabled="@ev.IsTakenDown">
+                            <i class="bi bi-rocket-takeoff"></i> Publish event
+                        </button>
+                    </form>
+                }
+                else if (ev.Status == EventStatus.Published)
+                {
+                    <form asp-action="ChangeStatus" asp-route-id="@ev.EventId" method="post" data-confirm="Unpublish this event? The public page will be hidden.">
+                        <input type="hidden" name="statusAction" value="@EventActions.Unpublish" />
+                        <input type="hidden" name="returnTo" value="publish" />
+                        <button type="submit" class="btn btn-outline-warning w-100">Unpublish</button>
+                    </form>
+                    <a class="btn btn-primary w-100 mt-2" asp-action="Manage" asp-route-id="@ev.EventId">Go to event dashboard</a>
+                }
+                else
+                {
+                    <div class="alert alert-danger small mb-0">This event is cancelled.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
