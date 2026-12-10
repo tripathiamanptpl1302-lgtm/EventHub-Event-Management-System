@@ -1,0 +1,61 @@
+EVENTHUB - LOGIN DETAILS AND ROLE RESPONSIBILITIES
+==================================================
+
+Web application : https://localhost:7001
+API   : https://localhost:7002/swagger
+
+
+
+ ADMIN
+-----------------
+Login page : https://localhost:7001/Admin/Login
+Email      : admin@eventhub.local
+Password   : Admin@123
+
+Responsibilities:
+- View platform totals (organizations, events, registrations)
+- View all organizations
+- Activate or deactivate an organization
+- View all events
+- Take down or restore an event
+
+
+2. ORGANIZATION 1 - Demo Tech Club
+----------------------------------
+Login page : https://localhost:7001/Account/Login
+Email      : demo@techclub.local
+Password   : Demo@123
+
+Responsibilities:
+- View the dashboard (events, registrations, upcoming and past events)
+- Create, edit and delete events
+- Design the event landing page
+- Build the registration form
+- Set ticket categories and seat limits
+- Publish, unpublish, close registrations or cancel an event
+- View and search participants, filter them and export CSV
+
+
+3. ORGANIZATION 2 - Green Valley Foundation
+-------------------------------------------
+Login page : https://localhost:7001/Account/Login
+Email      : events@greenvalley.local
+Password   : Demo@123
+
+Responsibilities:
+- Same as Organization 1, for its own events only
+- Used to test that one organization cannot see another organization's data
+
+
+4. PARTICIPANT (VISITOR) - no login needed
+------------------------------------------
+Page : https://localhost:7001/event/techfest-2027
+
+Responsibilities:
+- View the event landing page
+- Choose a ticket category and fill in the registration form
+- Receive a registration ID, confirmation page, QR ticket and email
+  (the email is sent only if SMTP is set in the .env file)
+
+
+New organizations can sign up at https://localhost:7001/Account/Register

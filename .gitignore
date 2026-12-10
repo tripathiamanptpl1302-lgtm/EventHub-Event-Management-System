@@ -1,0 +1,17 @@
+.env
+appsettings.*.local.json
+
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+src/EventPlatform.Web/wwwroot/uploads/
+src/EventPlatform.Web/App_Data/
+
+Thumbs.db
+.DS_Store
